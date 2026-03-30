@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>John AI Chat</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="chat-container">
+    <div class="header">
+        <img src="{{ url_for('static', filename='bot.png.png') }}" class="avatar">
+        <span>John AI</span>
+        <button class="toggle-btn" onclick="toggleMode()">🌙</button>
+    </div>
+
+    <!-- ✅ THIS MUST EXIST -->
+    <div class="messages" id="messages"></div>
+
+    <!-- ✅ THIS MUST EXIST -->
+    <div class="input-area">
+        <input type="text" id="userInput" placeholder="Type a message..."
+        onkeydown="if(event.key==='Enter'){sendMessage()}">
+        <button onclick="sendMessage()">➤</button>
+    </div>
+
+</div>
+<script>
+async function sendMessage() {
+
+    const input = document.getElementById("userInput");
+    const message = input.value.trim();
+    if (!message) return;
+
+    const messagesDiv = document.getElementById("messages");
+
+    // show user message
+    const userMsgDiv = document.createElement("div");
+    userMsgDiv.className = "message user";
+    userMsgDiv.textContent = message;
+    messagesDiv.appendChild(userMsgDiv);
+
+    input.value = "";
+
+    // typing indicator
+    const typingDiv = document.createElement("div");
+    typingDiv.className = "message bot";
+    typingDiv.textContent = "Typing...";
+    messagesDiv.appendChild(typingDiv);
+
+    const response = await fetch("/chat", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({message})
+    });
+
+    const data = await response.json();
+
+    typingDiv.remove(); // remove typing...
+
+    // show bot reply
+    const botMsgDiv = document.createElement("div");
+    botMsgDiv.className = "message bot";
+    botMsgDiv.textContent = data.reply;
+    messagesDiv.appendChild(botMsgDiv);
+
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+function toggleMode() {
+        document.body.classList.toggle("dark");
+}
+</script>
+
+</body>
+</html> 
+
+<!-- <script>
+async function sendMessage() {
+
+    const input = document.getElementById("userInput");
+    const message = input.value.trim();
+    if (!message) return;
+
+    const messagesDiv = document.getElementById("messages");
+
+
+ messagesDiv.appendChild(typingDiv);
+
+    // show user message
+    const userMsgDiv = document.createElement("div");
+    userMsgDiv.className = "message user";
+    messagesDiv.appendChild(userMsgDiv);
+
+    input.value = "";
+
+    const response = await fetch("/chat", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({message})
+    });
+
+    const data = await response.json();
+
+    // show bot message
+    const botMsgDiv = document.createElement("div");
+    botMsgDiv.className = "message bot";
+    botMsgDiv.textContent = data.reply;
+    messagesDiv.appendChild(botMsgDiv);
+
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+
+</script>
+
+</body>
+</html>  -->
+
+
+
+
+
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>John AI</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<button onclick="startNewChat()">➕ New Chat</button>
+
+<div class="chat-container">
+
+    <div class="header">
+        John AI 🤖
+    </div>
+
+    <div class="messages" id="messages"></div>
+
+    <div class="input-area">
+        <input type="text" id="userInput" placeholder="Type a message..."
+        onkeydown="if(event.key==='Enter'){sendMessage()}">
+        <button onclick="sendMessage()">➤</button>
+    </div>
+
+</div>
+
+<script>
+
+let chatId = null;
+
+// Start new chat
+async function startNewChat() {
+    const res = await fetch("/new_chat");
+    const data = await res.json();
+    chatId = data.chat_id;
+
+    document.getElementById("messages").innerHTML = "";
+}
+
+// Send message
+async function sendMessage() {
+
+    if (!chatId) {
+        await startNewChat();
+    }
+
+    const input = document.getElementById("userInput");
+    const message = input.value.trim();
+    if (!message) return;
+
+    const messagesDiv = document.getElementById("messages");
+
+    // USER
+    const userMsg = document.createElement("div");
+    userMsg.className = "message user";
+    userMsg.innerHTML = `<div class="text">${message}</div>`;
+    messagesDiv.appendChild(userMsg);
+
+    input.value = "";
+
+    // BOT typing
+    const typing = document.createElement("div");
+    typing.className = "message bot";
+    typing.innerHTML = `<div class="text">Typing...</div>`;
+    messagesDiv.appendChild(typing);
+
+    // Send to backend
+    const response = await fetch("/chat", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            message: message,
+            chat_id: chatId
+        })
+    });
+
+    const data = await response.json();
+
+    typing.remove();
+
+    // BOT reply
+    const botMsg = document.createElement("div");
+    botMsg.className = "message bot";
+    botMsg.innerHTML = `<div class="text">${data.reply}</div>`;
+    messagesDiv.appendChild(botMsg);
+
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+
+</script>
+
+</body>
+</html> -->
